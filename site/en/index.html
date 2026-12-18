@@ -13,7 +13,7 @@
 <meta property="og:title" content="ClipSearch — search and download Twitch clips">
 <meta property="og:description" content="Find a Twitch clip in a minute and download it in 1080p. Free, no sign-in.">
 <meta property="og:url" content="https://clip-search.com/en/">
-<meta property="og:image" content="https://clip-search.com/og-en.jpg?v=7">
+<meta property="og:image" content="https://clip-search.com/og-en.jpg?v=8">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#070b1f">
 <link rel="icon" href="../logo.svg" type="image/svg+xml">
@@ -150,9 +150,18 @@ kbd { font-family: var(--font); font-size: 12.5px; padding: 2px 7px; border-radi
 .step .warn { margin-top: 6px; padding: 12px 14px; border-radius: var(--r-sm); background: rgba(12, 18, 54, .55); border: 1px dashed var(--line-strong); font-size: 14px; color: var(--muted); }
 .step .warn b { color: var(--text); font-weight: 500; }
 
-.log { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0; padding: 8px 0; overflow: hidden; }
-.log > div { padding: 22px 28px; border-top: 1px solid var(--line); }
-.log > div:nth-child(-n+2) { border-top: 0; }
+.log { padding: 8px 0; overflow: hidden; }
+.lp { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0; }
+.lp[hidden] { display: none; }
+.lpager { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 16px 20px 10px; border-top: 1px solid var(--line); }
+.lpager button { min-width: 38px; height: 38px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: rgba(30, 44, 98, .45); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; transition: border-color .2s, background .2s; display: inline-flex; align-items: center; gap: 6px; }
+.lpager button:hover:not(:disabled) { border-color: var(--accent); background: rgba(48, 66, 150, .55); }
+.lpager button:disabled { opacity: .35; cursor: default; }
+.lpager button.on { background: var(--accent); border-color: transparent; color: #fff; }
+.lpager svg { width: 16px; height: 16px; }
+@media (max-width: 520px) { .lpager .lbl { display: none; } }
+.lp > div { padding: 22px 28px; border-top: 1px solid var(--line); }
+.lp > div:nth-child(-n+2) { border-top: 0; }
 .ver { display: grid; gap: 2px; align-content: start; }
 .ver b { font-size: 20px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .ver span { font-size: 14px; color: var(--faint); }
@@ -181,11 +190,11 @@ footer a { color: var(--muted); }
   .top nav { display: none; }
   .top .btn-sm { margin-left: auto; }
   .feats, .steps { grid-template-columns: minmax(0, 1fr); }
-  .log { grid-template-columns: minmax(0, 1fr); }
-  .log > div:nth-child(2) { border-top: 0; padding-top: 0; }
-  .log > div:nth-child(odd) { padding-bottom: 8px; }
-  .log > div:nth-child(even) { border-top: 0; padding-top: 0; }
-  .log > div:nth-child(odd):not(:first-child) { border-top: 1px solid var(--line); }
+  .lp { grid-template-columns: minmax(0, 1fr); }
+  .lp > div:nth-child(2) { border-top: 0; padding-top: 0; }
+  .lp > div:nth-child(odd) { padding-bottom: 8px; }
+  .lp > div:nth-child(even) { border-top: 0; padding-top: 0; }
+  .lp > div:nth-child(odd):not(:first-child) { border-top: 1px solid var(--line); }
   .btn { width: 100%; }
   .hero { padding-block: 34px 20px; }
   .win { --rx: 4deg; }
@@ -614,7 +623,7 @@ footer a { color: var(--muted); }
     </div>
     <div class="stage">
       <div class="win" id="win">
-        <img src="../shot-en.webp?v=7" alt="ClipSearch window: 76 clips found for two streamers over 7 days, two clips selected for download in 1080p" width="1600" height="1019" loading="lazy">
+        <img src="../shot-en.webp?v=8" alt="ClipSearch window: 76 clips found for two streamers over 7 days, two clips selected for download in 1080p" width="1600" height="1019" loading="lazy">
         <div class="shine"></div>
       </div>
     </div>
@@ -757,14 +766,21 @@ footer a { color: var(--muted); }
       <h2>Version <b>history</b></h2>
     </div>
     <div class="log glass">
-      <div class="ver"><b>1.3</b><span>November 17, 2026</span><span class="now">Current</span></div>
-      <div><ul><li>The chat in broadcast videos no longer freezes — it runs along the whole video.</li><li>The app opens on the first try.</li><li>Clips and videos from 2K streams can be downloaded in 2K. Such clips have a “2K” badge.</li><li>On phones, the site scrolls to the results by itself after a search.</li></ul></div>
-      <div class="ver"><b>1.2</b><span>November 8, 2026</span></div>
-      <div><ul><li>A “Downloaded” badge on clips that are already in your download folder: click it to open the file. “Hide downloaded” removes them from the list.</li><li>A CC badge on clips with captions.</li><li>Repeating a search within 12 hours opens almost instantly, and the “Refresh” button asks Twitch again.</li><li>A Settings window: up to 4 downloads at once, a file name template, a sound when downloads finish, default period and deep search, language.</li><li>Broadcast videos: search by title, sorting, filters by length and category. Each card shows what the streamer played and when, and how much audio Twitch muted.</li><li>In the video download window, one click selects the part with the game you need.</li><li>Search works on networks where the provider slows down foreign sites: before, it ended there with “The read operation timed out”.</li></ul></div>
-      <div class="ver"><b>1.1</b><span>October 29, 2026</span></div>
-      <div><ul><li>Broadcast videos: download them whole or cut out the part you need, even from a stream that is still live.</li><li>Stream chat on broadcast videos: turn on the switch and the chat is added to the downloaded video as it was at that moment. Messages smoothly appear as it plays; size, position and background are adjustable.</li><li>“Captions” filter in search: only clips with Twitch captions or only without them.</li><li>ClipSearch for macOS: Apple Silicon (M1 and newer) and Intel, macOS 11 or later.</li><li>The Windows installer now installs exactly the version you downloaded.</li></ul></div>
-      <div class="ver"><b>1.0</b><span>October 24, 2026</span></div>
-      <div><ul><li>First public release of ClipSearch.</li><li>Search by streamers, categories, authors and title words over any period, plus the “When clips were made” chart.</li><li>Download in 1080p, 720p or 480p, trim clips in the built-in player, download queue.</li><li>English and Russian interface, Telegram channel button.</li><li>In-app updates.</li></ul></div>
+      <div class="lp">
+        <div class="ver"><b>1.4</b><span>December 18, 2026</span><span class="now">Current</span></div>
+        <div><ul><li>Holiday look for New Year and Halloween — in the app and on the site.</li><li>You can turn it off in Settings.</li></ul></div>
+        <div class="ver"><b>1.3</b><span>November 17, 2026</span></div>
+        <div><ul><li>The chat in broadcast videos no longer freezes — it runs along the whole video.</li><li>The app opens on the first try.</li><li>Clips and videos from 2K streams can be downloaded in 2K. Such clips have a “2K” badge.</li><li>On phones, the site scrolls to the results by itself after a search.</li></ul></div>
+        <div class="ver"><b>1.2</b><span>November 8, 2026</span></div>
+        <div><ul><li>A “Downloaded” badge on clips you already have, and a “Hide downloaded” button.</li><li>A CC badge on clips with captions.</li><li>Repeated searches open almost instantly.</li><li>A new Settings window.</li><li>Broadcast videos: search, sorting, filters and quick selection of the part with the game you need.</li><li>Search works even where the provider slows down foreign sites.</li></ul></div>
+      </div>
+      <div class="lp" hidden>
+        <div class="ver"><b>1.1</b><span>October 29, 2026</span></div>
+        <div><ul><li>Broadcast videos: download them whole or cut out the part you need, even from a stream that is still live.</li><li>Stream chat on broadcast videos: turn on the switch and the chat is added to the downloaded video as it was at that moment. Messages smoothly appear as it plays; size, position and background are adjustable.</li><li>“Captions” filter in search: only clips with Twitch captions or only without them.</li><li>ClipSearch for macOS: Apple Silicon (M1 and newer) and Intel, macOS 11 or later.</li><li>The Windows installer now installs exactly the version you downloaded.</li></ul></div>
+        <div class="ver"><b>1.0</b><span>October 24, 2026</span></div>
+        <div><ul><li>First public release of ClipSearch.</li><li>Search by streamers, categories, authors and title words over any period, plus the “When clips were made” chart.</li><li>Download in 1080p, 720p or 480p, trim clips in the built-in player, download queue.</li><li>English and Russian interface, Telegram channel button.</li><li>In-app updates.</li></ul></div>
+      </div>
+      <nav class="lpager" aria-label="Page"><button type="button" class="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg><span class="lbl">Newer</span></button><button type="button" data-p="1" aria-label="Page 1">1</button><button type="button" data-p="2" aria-label="Page 2">2</button><button type="button" class="next"><span class="lbl">Older</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></nav>
     </div>
   </section>
 
@@ -1714,6 +1730,24 @@ const SEASON = (() => {
 
 SEASON.apply(SEASON.now(true));
 setInterval(() => SEASON.apply(SEASON.now(true)), 3600000);
+</script>
+<script>
+(function () {
+  const log = document.querySelector("#versions .log"); if (!log) return;
+  const pages = [...log.querySelectorAll(".lp")], bar = log.querySelector(".lpager"); if (!bar || pages.length < 2) return;
+  const nums = [...bar.querySelectorAll("[data-p]")], prev = bar.querySelector(".prev"), next = bar.querySelector(".next");
+  let cur = 0;
+  function show(i, scroll) {
+    cur = Math.max(0, Math.min(pages.length - 1, i));
+    pages.forEach((p, k) => { p.hidden = k !== cur; });
+    nums.forEach((b, k) => { b.classList.toggle("on", k === cur); b.setAttribute("aria-current", k === cur ? "page" : "false"); });
+    prev.disabled = cur === 0; next.disabled = cur === pages.length - 1;
+    if (scroll) { const r = log.getBoundingClientRect(); if (r.top < 0) log.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+  }
+  nums.forEach((b, k) => b.addEventListener("click", () => show(k, true)));
+  prev.addEventListener("click", () => show(cur - 1, true)); next.addEventListener("click", () => show(cur + 1, true));
+  show(0);
+})();
 </script>
 </body>
 </html>
