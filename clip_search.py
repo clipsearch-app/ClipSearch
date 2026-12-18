@@ -14,7 +14,7 @@ import urllib.request
 import webbrowser
 from datetime import datetime, timedelta, timezone
 
-VERSION = "1.3"
+VERSION = "1.4"
 
 if sys.platform == "darwin" and not os.environ.get("SSL_CERT_FILE"):
     try:
@@ -46,14 +46,10 @@ def L(ru, en):
     return en if LANG["code"] == "en" else ru
 
 
-RELEASE_NOTES = """- Чат в записях трансляций больше не замирает — он идёт по ходу всего видео.
-- Программа открывается с первого раза.
-- Клипы и записи со стримов в 2K можно скачать в 2K. На таких клипах стоит значок «2K».
+RELEASE_NOTES = """- Праздничное оформление: на Новый год и Хэллоуин программа сама меняет вид. Отключается в настройках.
 
 <!-- en -->
-- The chat in broadcast videos no longer freezes — it runs along the whole video.
-- The app opens on the first try.
-- Clips and videos from 2K streams can be downloaded in 2K. Such clips have a “2K” badge.
+- Holiday look: for New Year and Halloween the app changes its style on its own. You can turn it off in Settings.
 """
 GITHUB_API = os.environ.get("CLIPS_GITHUB_API", "https://api.github.com")
 
@@ -3227,6 +3223,34 @@ button.brand { border: 0; background: none; color: inherit; font: inherit; curso
 .vdchap .lbl { color: var(--muted); font-size: 13px; margin-right: 2px; }
 .vdchap .chip { height: 30px; padding: 0 11px; font-size: 12.5px; }
 .vdchap .chip i { font-style: normal; opacity: .65; margin-left: 5px; font-variant-numeric: tabular-nums; }
+#snowfx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#garlandfx { position: fixed; top: 0; left: 0; right: 0; height: 30px; pointer-events: none; z-index: 61; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
+#garlandfx svg { display: block; }
+#garlandfx .bulb { animation: bulb 2.4s ease-in-out infinite; animation-delay: var(--d); filter: drop-shadow(0 0 5px currentColor); }
+@keyframes bulb { 0%, 100% { opacity: 1; } 50% { opacity: .38; } }
+[data-season="ny"] .brand, [data-season="hw"] .brand { position: relative; }
+[data-season="ny"] .brand::before {
+  content: ""; position: absolute; left: -1px; top: -15px; width: 30px; height: 26px; pointer-events: none; transform: rotate(-18deg); z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 52'%3E%3Cpath d='M8 40 C14 20 30 6 46 10 C50 16 52 26 50 34 Z' fill='%23e23b4c'/%3E%3Cpath d='M46 10 C54 12 57 20 54 26' stroke='%23e23b4c' stroke-width='7' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='54' cy='30' r='6' fill='%23f4f6ff'/%3E%3Crect x='3' y='36' width='50' height='12' rx='6' fill='%23f4f6ff'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+[data-season="hw"] .brand::before {
+  content: ""; position: absolute; left: 24px; top: 16px; width: 22px; height: 22px; pointer-events: none; z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 9c1-4 4-6 7-6' stroke='%235b7a2a' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Cellipse cx='12' cy='23' rx='9' ry='12' fill='%23e8731c'/%3E%3Cellipse cx='28' cy='23' rx='9' ry='12' fill='%23e8731c'/%3E%3Cellipse cx='20' cy='23' rx='9' ry='13' fill='%23ff8a2a'/%3E%3Cpath d='M12 20l4-4 3 4zM21 20l3-4 4 4zM11 27c3 4 15 4 18 0l-3 1-2-2-2 2-3-2-2 2-3-2z' fill='%232a1300'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 6px rgba(255, 140, 40, .6));
+}
+[data-season="hw"] .btn.primary, [data-season="hw"] .glide, [data-season="hw"] .seg.solid .chip.on, [data-season="hw"] .nav button.on .ic,
+[data-season="hw"] .switch[aria-checked="true"] .tr, [data-season="hw"] .clip.sel .tick, [data-season="hw"] .days button.sel, [data-season="hw"] h1 b, [data-season="hw"] .navind {
+  filter: hue-rotate(160deg) saturate(1.15);
+}
+#moonfx { position: fixed; right: 11vw; top: 46px; width: 92px; height: 92px; border-radius: 50%; pointer-events: none; z-index: 0;
+  background: radial-gradient(circle at 38% 36%, #ffe2a8, #ffb35c 55%, #e07a2a); box-shadow: 0 0 60px 18px rgba(255, 150, 60, .28), 0 0 140px 40px rgba(255, 120, 40, .12); opacity: .85; }
+#webfx { position: fixed; right: 0; top: 0; width: 150px; height: 150px; pointer-events: none; z-index: 2; }
+#webfx svg { width: 100%; height: 100%; }
+.batfx { position: fixed; left: 0; width: 46px; height: 20px; pointer-events: none; z-index: 60; animation: batfly var(--dur) linear forwards; }
+.batfx svg { width: 100%; height: 100%; animation: batflap .22s ease-in-out infinite alternate; transform-origin: 50% 40%; }
+@keyframes batfly { from { transform: translate(var(--from), 0) scale(var(--sc)); } 25% { transform: translate(calc(var(--from) * .75 + var(--to) * .25), -18px) scale(var(--sc)); } 50% { transform: translate(calc(var(--from) * .5 + var(--to) * .5), 10px) scale(var(--sc)); } 75% { transform: translate(calc(var(--from) * .25 + var(--to) * .75), -12px) scale(var(--sc)); } to { transform: translate(var(--to), 0) scale(var(--sc)); } }
+@keyframes batflap { from { transform: scaleY(1); } to { transform: scaleY(.45); } }
+@media (prefers-reduced-motion: reduce) { #garlandfx .bulb { animation: none; } }
 </style>
 </head>
 <body>
@@ -3543,6 +3567,7 @@ button.brand { border: 0; background: none; color: inherit; font: inherit; curso
       <section><h3>Программа</h3>
         <div class="srow"><span class="lbl">Язык</span><div class="seg solid" id="stLang"><button class="chip" type="button" data-v="ru">Русский</button><button class="chip" type="button" data-v="en">English</button></div></div>
         <div class="srow"><span class="lbl">Проверять обновления при запуске</span><button class="switch" type="button" role="switch" aria-checked="true" id="stUpd"><span class="tr"></span></button></div>
+        <div class="srow"><span class="lbl">Праздничное оформление</span><button class="switch" type="button" role="switch" aria-checked="true" id="stFest"><span class="tr"></span></button></div>
       </section>
     </div>
     <div class="foot"><button class="btn ghostbtn" id="stReset" type="button">Сбросить все настройки</button><span class="grow"></span><button class="btn primary" id="stDone" type="button">Готово</button></div>
@@ -3688,7 +3713,7 @@ Object.assign(EN, {"Настройки": "Settings", "Скрыть скачан�
   "Загрузки": "Downloads", "Папка загрузок": "Download folder", "Изменить": "Change", "Качество клипов": "Clip quality", "Скачивать одновременно": "Simultaneous downloads", "Больше — быстрее, если интернет быстрый": "More is faster on a fast connection",
   "Имя файла": "File name", "Нажмите на поле ниже, чтобы добавить его": "Click a field below to add it", "стример": "streamer", "название": "title", "дата": "date", "категория": "category", "просмотры": "views", "автор клипа": "clip author", "как было": "default",
   "Звук, когда всё скачалось": "Sound when everything is downloaded", "Глубокий поиск включён сразу": "Deep search on by default", "Период при запуске": "Period at startup", "Как в прошлый раз": "Same as last time", "24 часа": "24 hours", "7 дней": "7 days", "30 дней": "30 days", "Всё время": "All time",
-  "Сохранённые результаты": "Saved results", "Очистить": "Clear", "Программа": "App", "Язык": "Language", "Проверять обновления при запуске": "Check for updates at startup", "Сбросить все настройки": "Reset all settings", "Готово": "Done"});
+  "Сохранённые результаты": "Saved results", "Очистить": "Clear", "Программа": "App", "Язык": "Language", "Праздничное оформление": "Holiday decorations", "Проверять обновления при запуске": "Check for updates at startup", "Сбросить все настройки": "Reset all settings", "Готово": "Done"});
 function tr(s) {
   if (!s || !/[А-Яа-яЁё]/.test(s)) return s;
   const t = s.trim();
@@ -3831,7 +3856,7 @@ function plural(n, f) { const a = n % 100, b = a % 10; return a > 10 && a < 20 ?
 const S = {
   period: { kind: "preset", key: "7d" },
   rows: [], all: [], byId: new Map(), gen: 0, shown: 0, sort: { key: "views", desc: true }, hideDone: false,
-  prefs: { soundDone: true, autoUpdate: true, deepDefault: false, periodDefault: "last", parallel: 1, nameTpl: "{streamer} - {title}" },
+  prefs: { soundDone: true, autoUpdate: true, festive: true, deepDefault: false, periodDefault: "last", parallel: 1, nameTpl: "{streamer} - {title}" },
   selected: new Set(), catId: "", catName: "",
   job: null, downloads: new Map(), dlJob: null, link: null, dir: "",
 };
@@ -4813,7 +4838,7 @@ async function paintCache() {
 function openSettings() {
   $("stDir").textContent = S.dir && S.dir.length > 52 ? "…" + S.dir.slice(-51) : (S.dir || ""); $("stDir").title = S.dir || "";
   segOn("stQ", S.quality || "1080"); segOn("stPar", S.prefs.parallel || 1); segOn("stPer", S.prefs.periodDefault || "last"); segOn("stLang", window.CS_LANG);
-  swOn("stSound", S.prefs.soundDone); swOn("stDeep", S.prefs.deepDefault); swOn("stUpd", S.prefs.autoUpdate);
+  swOn("stSound", S.prefs.soundDone); swOn("stDeep", S.prefs.deepDefault); swOn("stUpd", S.prefs.autoUpdate); swOn("stFest", S.prefs.festive !== false);
   $("stName").value = S.prefs.nameTpl || NAME_DEF; paintName(); paintCache();
   $("stReset").classList.remove("armed"); $("stReset").textContent = tt("Сбросить все настройки", "Reset all settings");
   showVeil($("setVeil"));
@@ -4828,9 +4853,10 @@ $("stQ").addEventListener("click", (e) => { const c = e.target.closest(".chip");
 $("stPar").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (!c) return; S.prefs.parallel = +c.dataset.v; segOn("stPar", c.dataset.v); api("/api/settings", { parallel: S.prefs.parallel }).catch(() => {}); });
 $("stPer").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (!c) return; S.prefs.periodDefault = c.dataset.v; segOn("stPer", c.dataset.v); api("/api/settings", { period_default: c.dataset.v }).catch(() => {}); });
 $("stLang").addEventListener("click", async (e) => { const c = e.target.closest(".chip"); if (!c || c.dataset.v === window.CS_LANG) return; segOn("stLang", c.dataset.v); await api("/api/settings", { lang: c.dataset.v }); location.reload(); });
-[["stSound", "soundDone", "sound_done"], ["stDeep", "deepDefault", "deep_default"], ["stUpd", "autoUpdate", "auto_update"]].forEach(([id, k, key]) => $(id).addEventListener("click", () => {
+[["stSound", "soundDone", "sound_done"], ["stDeep", "deepDefault", "deep_default"], ["stUpd", "autoUpdate", "auto_update"], ["stFest", "festive", "festive"]].forEach(([id, k, key]) => $(id).addEventListener("click", () => {
   S.prefs[k] = !S.prefs[k]; swOn(id, S.prefs[k]); api("/api/settings", { [key]: S.prefs[k] }).catch(() => {});
   if (k === "soundDone" && S.prefs[k]) chime();
+  if (k === "festive") SEASON.apply(SEASON.now(S.prefs[k]));
   if (k === "deepDefault" && !$("go").disabled) $("deep").setAttribute("aria-checked", S.prefs[k] ? "true" : "false");
 }));
 $("stCacheClr").addEventListener("click", async () => { const r = await api("/api/cache", { clear: true }).catch(() => null); paintCache(); if (r && !r.error) toast(tt("Сохранённые результаты удалены", "Saved results cleared")); });
@@ -5649,6 +5675,116 @@ addEventListener("keydown", (e) => {
   if (isOpen($("vodVeil"))) { vdClose(); e.preventDefault(); e.stopPropagation(); }
 }, true);
 
+const SEASON = (() => {
+  const RM = matchMedia("(prefers-reduced-motion: reduce)");
+  const st = { kind: "", raf: 0, flakes: [], last: 0, batT: 0, timer: 0 };
+  function detect(d) {
+    const m = d.getMonth() + 1, day = d.getDate();
+    if ((m === 12 && day >= 20) || (m === 1 && day <= 10)) return "ny";
+    if ((m === 10 && day >= 25) || (m === 11 && day <= 1)) return "hw";
+    return "";
+  }
+  function forced() {
+    try { const v = new URLSearchParams(location.search).get("season"); return v === "ny" || v === "hw" || v === "off" ? v : null; } catch (e) { return null; }
+  }
+  function now(on) { const f = forced(); if (f) return f === "off" ? "" : f; return on ? detect(new Date()) : ""; }
+  function el(tag, attrs, html) { const n = document.createElement(tag); Object.assign(n, attrs || {}); if (html) n.innerHTML = html; return n; }
+  function garland() {
+    const w = Math.max(innerWidth, 800), n = Math.round(w / 46), cols = ["#ff5a6e", "#ffd25a", "#5ae0a0", "#6fa8ff", "#d77bff"];
+    let wire = "M0 6", bulbs = "";
+    for (let i = 0; i <= n; i++) {
+      const x = (i + 0.5) * (w / (n + 1)), y = 9 + (i % 2 ? 7 : 3);
+      wire += ` Q ${x - w / (n + 1) / 2} ${i % 2 ? 2 : 16} ${x} ${y}`;
+      bulbs += `<g style="--d:${(i * 0.37) % 2.4}s"><rect x="${x - 2}" y="${y - 2}" width="4" height="4" rx="1" fill="#2a3050"/><ellipse class="bulb" cx="${x}" cy="${y + 6}" rx="3.6" ry="5.2" fill="${cols[i % cols.length]}"/></g>`;
+    }
+    return `<svg viewBox="0 0 ${w} 30" preserveAspectRatio="none" width="100%" height="30"><path d="${wire}" fill="none" stroke="rgba(30,36,70,.9)" stroke-width="1.6"/>${bulbs}</svg>`;
+  }
+  function snowcaps(on) {
+    const hills = document.getElementById("hills"); if (!hills) return;
+    const old = hills.querySelector(".snowcap"); if (old) old.remove();
+    if (!on) return;
+    const first = hills.querySelector("path"); if (!first) return;
+    const pts = (first.getAttribute("d").match(/-?\d+(\.\d+)?\s+-?\d+(\.\d+)?/g) || []).map((p) => p.split(/\s+/).map(Number)).filter((p) => p[1] < 200);
+    let d = "";
+    for (let i = 1; i < pts.length - 1; i++) {
+      const [x, y] = pts[i], [ax, ay] = pts[i - 1], [bx, by] = pts[i + 1];
+      if (y >= ay || y >= by) continue;
+      const k = 0.42, l = [x + (ax - x) * k, y + (ay - y) * k], r = [x + (bx - x) * k, y + (by - y) * k];
+      d += `M${x} ${y} L${r[0]} ${r[1]} L${(x + r[0]) / 2 + 3} ${(y + r[1]) / 2 + 5} L${x} ${y + 6} L${(x + l[0]) / 2 - 3} ${(y + l[1]) / 2 + 5} L${l[0]} ${l[1]}Z `;
+    }
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", d); p.setAttribute("class", "snowcap"); p.setAttribute("fill", "rgba(232,238,255,.78)");
+    first.after(p);
+  }
+  function snowStart() {
+    const c = el("canvas", { id: "snowfx" }), sky = document.getElementById("stars"); if (sky) sky.after(c); else document.body.prepend(c);
+    const g = c.getContext("2d");
+    const size = () => {
+      const r = Math.min(devicePixelRatio || 1, 2); c.width = innerWidth * r; c.height = innerHeight * r; g.setTransform(r, 0, 0, r, 0, 0);
+      const want = Math.round(innerWidth * innerHeight / 11000);
+      while (st.flakes.length < want) st.flakes.push(flake(true));
+      st.flakes.length = Math.min(st.flakes.length, want);
+    };
+    const flake = (any) => ({ x: Math.random() * innerWidth, y: any ? Math.random() * innerHeight : -6, r: 1 + Math.random() * 2.1, v: 16 + Math.random() * 28, s: Math.random() * 6.28, a: 0.55 + Math.random() * 0.4 });
+    const draw = () => {
+      g.clearRect(0, 0, innerWidth, innerHeight);
+      for (const f of st.flakes) { g.globalAlpha = f.a; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.283); g.fillStyle = "#fff"; g.fill(); }
+      g.globalAlpha = 1;
+    };
+    const tick = (t) => {
+      st.raf = requestAnimationFrame(tick);
+      if (document.hidden) { st.last = t; return; }
+      if (!st.last) { st.last = t; return; }
+      const dt = Math.min(0.1, (t - st.last) / 1000);
+      if (dt < 1 / 32) return;
+      st.last = t;
+      for (const f of st.flakes) {
+        f.y += f.v * dt; f.s += dt * 0.9; f.x += Math.sin(f.s) * 10 * dt;
+        if (f.y > innerHeight + 6) Object.assign(f, flake(false));
+      }
+      draw();
+    };
+    size(); addEventListener("resize", size); st.resize = size;
+    if (RM.matches) draw(); else st.raf = requestAnimationFrame(tick);
+  }
+  const BAT = '<svg viewBox="0 0 64 28"><path d="M32 9c-2-4-5-5-5-5s1 3 0 5c-4-2-9-6-18-5 3 2 4 5 3 8 3-1 6 0 8 3 1-3 4-4 7-3 1 3 3 5 5 7 2-2 4-4 5-7 3-1 6 0 7 3 2-3 5-4 8-3-1-3 0-6 3-8-9-1-14 3-18 5-1-2 0-5 0-5s-3 1-5 5z" fill="#140a1e"/></svg>';
+  function bat() {
+    if (document.hidden || RM.matches || st.kind !== "hw") return;
+    const b = el("div", { className: "batfx" }, BAT), top = 6 + Math.random() * 38, dur = 7 + Math.random() * 5, ltr = Math.random() < 0.5;
+    b.style.cssText = `top:${top}vh;--dur:${dur}s;--from:${ltr ? "-80px" : "calc(100vw + 80px)"};--to:${ltr ? "calc(100vw + 80px)" : "-80px"};--sc:${0.6 + Math.random() * 0.7}`;
+    document.body.appendChild(b);
+    setTimeout(() => b.remove(), dur * 1000 + 200);
+  }
+  function hillsTint(kind) {
+    const map = kind === "hw" ? { hg: ["#3a1f52", "#120a24"], hg2: ["#24123a", "#0b0618"] } : { hg: ["#26306a", "#0c1130"], hg2: ["#151c46", "#080b22"] };
+    for (const id in map) {
+      const gr = document.getElementById(id); if (!gr) continue;
+      const s = gr.querySelectorAll("stop"); if (s[0]) s[0].setAttribute("stop-color", map[id][0]); if (s[1]) s[1].setAttribute("stop-color", map[id][1]);
+    }
+  }
+  function stop() {
+    cancelAnimationFrame(st.raf); st.raf = 0; st.flakes = []; clearInterval(st.batT); st.batT = 0;
+    if (st.resize) removeEventListener("resize", st.resize), (st.resize = null);
+    document.querySelectorAll("#snowfx, #garlandfx, #moonfx, #webfx, .batfx").forEach((n) => n.remove());
+    snowcaps(false); hillsTint("");
+  }
+  function apply(kind) {
+    if (kind === st.kind) return;
+    stop(); st.kind = kind;
+    document.documentElement.dataset.season = kind || "";
+    if (kind === "ny") {
+      const gl = el("div", { id: "garlandfx" }, garland()); document.body.appendChild(gl);
+      snowcaps(true); snowStart();
+    } else if (kind === "hw") {
+      hillsTint("hw");
+      document.body.appendChild(el("div", { id: "moonfx" }));
+      document.body.appendChild(el("div", { id: "webfx" }, '<svg viewBox="0 0 120 120"><g fill="none" stroke="rgba(220,210,255,.28)" stroke-width="1"><path d="M120 0 L20 100M120 0 L60 120M120 0 L0 60M120 0 L0 10"/><path d="M95 2 Q92 18 109 24 M70 4 Q64 36 98 46 M45 6 Q36 54 87 68 M22 9 Q8 72 76 90"/></g></svg>'));
+      setTimeout(bat, 1500); st.batT = setInterval(bat, 9000);
+    }
+  }
+  return { detect, now, apply, label(kind) { return kind === "ny" ? "ny" : kind === "hw" ? "hw" : ""; } };
+})();
+
 (async function init() {
   document.body.classList.add("noanim");
   paintPeriod(); paintSel(); paintDl(); moveGlide($("sorts")); moveNav(); drawChart();
@@ -5661,6 +5797,8 @@ addEventListener("keydown", (e) => {
     document.querySelectorAll("#vodSort .chip").forEach((c) => c.classList.toggle("on", c.dataset.v === VD.sort));
     if (st.prefs.deepDefault) $("deep").setAttribute("aria-checked", "true");
   }
+  SEASON.apply(SEASON.now(S.prefs.festive !== false));
+  setInterval(() => SEASON.apply(SEASON.now(S.prefs.festive !== false)), 3600000);
 
   if (st.chat) { S.chat = { on: !!st.chat.on, style: { ...CHAT_DEF, ...(st.chat.style || {}) } }; paintChat(); }
   S.dir = st.downloadDir; S.history = st.history || {}; S.updateSeen = st.updateSeen || ""; paintDir(); checkLink();
@@ -6180,6 +6318,7 @@ def make_handler(ctx):
                         "periodDefault": str(cfg.get("period_default") or "last"),
                         "soundDone": bool(cfg.get("sound_done", True)),
                         "autoUpdate": bool(cfg.get("auto_update", True)),
+                        "festive": bool(cfg.get("festive", True)),
                         "sort": cfg.get("sort") if isinstance(cfg.get("sort"), list) else None,
                         "hideDone": bool(cfg.get("hide_done")),
                         "vodSort": str(cfg.get("vod_sort") or "time"),
@@ -6242,7 +6381,7 @@ def make_handler(ctx):
                     ctx.cfg["deep_default"] = bool(b["deep_default"])
                 if "period_default" in b and re.fullmatch(r"last|1h|24h|7d|30d|all", str(b["period_default"])):
                     ctx.cfg["period_default"] = str(b["period_default"])
-                for k in ("sound_done", "auto_update", "hide_done"):
+                for k in ("sound_done", "auto_update", "hide_done", "festive"):
                     if k in b:
                         ctx.cfg[k] = bool(b[k])
                 if isinstance(b.get("sort"), list):
