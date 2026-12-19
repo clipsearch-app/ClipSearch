@@ -247,8 +247,7 @@ footer a { color: var(--muted); }
 .rhead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
 .rhead h2 { font-size: clamp(24px, 3vw, 30px); }
 .rhead p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; }
-.sorts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.sorts .slbl { color: var(--muted); font-size: 13.5px; margin-right: 4px; }
+.sorts { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(17, 26, 62, .5); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
 .chip.on { background: var(--accent); border-color: transparent; }
 .locks { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -567,11 +566,10 @@ footer a { color: var(--muted); }
           <p id="rstatus"></p>
         </div>
         <div class="sorts" id="sorts">
-          <span class="slbl">Сортировка:</span>
           <button type="button" class="chip on" data-s="views">Просмотры</button>
           <button type="button" class="chip" data-s="date">Дата</button>
           <button type="button" class="chip" data-s="dur">Длительность</button>
-          <button type="button" class="chip" data-s="title">Название (А–Я)</button>
+          <button type="button" class="chip" data-s="title">Название</button>
         </div>
       </div>
       <div class="locks" id="lockbar" hidden>
@@ -1013,43 +1011,24 @@ footer a { color: var(--muted); }
       if (!u.length) throw new Error(`Стример «${login}» не найден на Twitch.`);
       const user = u[0];
       const [a, b] = range(S.period);
-      const norm = (x) => String(x || "").toLowerCase().replace(/ё/g, "е");
-      const words = norm($("words").value).split(/\s+/).filter(Boolean);
+      const base = [["broadcaster_id", user.id], ["first", "100"]];
+      if (a) base.push(["started_at", a.toISOString()], ["ended_at", b.toISOString()]);
+      const seen = new Set(), all = [];
+      let cursor = "", page = 0, truncated = false;
+      do {
+        const d = await api("/clips", cursor ? [...base, ["after", cursor]] : base);
+        for (const c of d.data || []) if (!seen.has(c.id)) { seen.add(c.id); all.push(c); }
+        cursor = (d.pagination || {}).cursor || "";
+        page++;
+        $("rstatus").textContent = `Просмотрено клипов: ${all.length.toLocaleString(LOC)}`;
+      } while (cursor && page < MAX_PAGES);
+      truncated = Boolean(cursor);
+      const words = $("words").value.toLowerCase().split(/\s+/).filter(Boolean);
       const inc = words.filter((w) => !w.startsWith("-") || w.length < 2), exc = words.filter((w) => w.startsWith("-") && w.length > 1).map((w) => w.slice(1));
-      const deep = inc.length > 0, LIMIT = deep ? 2000 : 500;
-      const parts = a && deep ? ({ "1h": 1, "24h": 4, "7d": 7, "30d": 10 }[S.period] || 1) : 1;
-      const wins = [];
-      if (!a) wins.push([]);
-      else for (let k = parts - 1; k >= 0; k--) {
-        const s0 = new Date(+a + (b - a) * k / parts), s1 = new Date(+a + (b - a) * (k + 1) / parts);
-        wins.push([["started_at", s0.toISOString()], ["ended_at", s1.toISOString()]]);
-      }
-      const ck = user.id + "|" + S.period, hit = S.cache && S.cache.k === ck && Date.now() - S.cache.at < 300000 && (S.cache.deep || !deep) ? S.cache : null;
-      const seen = new Set(), all = hit ? hit.all : [];
-      let truncated = hit ? hit.truncated : false;
-      const wide = hit ? hit.deep : deep;
-      const scan = async (w) => {
-        const base = [["broadcaster_id", user.id], ["first", "100"], ...w];
-        let cursor = "", page = 0;
-        do {
-          if (all.length >= LIMIT) { truncated = true; return; }
-          const d = await api("/clips", cursor ? [...base, ["after", cursor]] : base);
-          for (const c of d.data || []) if (!seen.has(c.id)) { seen.add(c.id); all.push(c); }
-          cursor = (d.pagination || {}).cursor || "";
-          page++;
-          $("rstatus").textContent = `Просмотрено клипов: ${all.length.toLocaleString(LOC)}`;
-        } while (cursor && page < 20);
-        if (cursor) truncated = true;
-      };
-      const queue = wins.slice();
-      if (!hit) {
-        await Promise.all(Array.from({ length: Math.min(3, queue.length) }, async () => { while (queue.length) await scan(queue.shift()); }));
-        S.cache = { k: ck, at: Date.now(), deep, all, truncated };
-      }
       const cr = $("creator").value.trim().toLowerCase().replace(/^@/, "");
       const minV = parseInt($("minViews").value.replace(/\D/g, ""), 10) || 0;
       const rows = all.filter((c) => {
-        const t = norm(c.title);
+        const t = String(c.title || "").toLowerCase();
         if (inc.some((w) => !t.includes(w)) || exc.some((w) => t.includes(w))) return false;
         if (cr && !String(c.creator_name || "").toLowerCase().includes(cr)) return false;
         return (c.view_count || 0) >= minV;
@@ -1066,8 +1045,8 @@ footer a { color: var(--muted); }
       const n = S.rows.length;
       $("rtitle").textContent = n ? `Найдено ${n.toLocaleString(LOC)} ${plural(n, ["клип", "клипа", "клипов"])}` : "Ничего не найдено";
       let st = `${user.display_name}, ${periodText(S.period)}. Просмотрено клипов: ${all.length.toLocaleString(LOC)}.`;
-      if (truncated) st += wide ? " На сайте просматривается до 2 000 клипов — глубокий поиск в приложении найдёт все." : " На сайте просматривается до 500 клипов — глубокий поиск в приложении найдёт все.";
-      if (S.period === "all") st += deep ? " За всё время Twitch отдаёт только самые популярные клипы — малопопулярные найдёт глубокий поиск в приложении." : " За всё время Twitch отдаёт самые популярные клипы.";
+      if (truncated) st += " На сайте просматривается до 500 клипов — глубокий поиск в приложении найдёт все.";
+      if (S.period === "all") st += " За всё время Twitch отдаёт самые популярные клипы.";
       $("rstatus").textContent = st;
       $("lockbar").hidden = !n;
       render(true);
