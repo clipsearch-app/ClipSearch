@@ -1026,14 +1026,17 @@ footer a { color: var(--muted); }
       }
       const ck = user.id + "|" + S.period, hit = S.cache && S.cache.k === ck && Date.now() - S.cache.at < 300000 && (S.cache.deep || !deep) ? S.cache : null;
       const seen = new Set(), all = hit ? hit.all : [];
-      let truncated = hit ? hit.truncated : false;
+      let truncated = hit ? hit.truncated : false, cut = false;
       const wide = hit ? hit.deep : deep;
       const scan = async (w) => {
         const base = [["broadcaster_id", user.id], ["first", "100"], ...w];
         let cursor = "", page = 0;
         do {
+          if (cut) return;
           if (all.length >= LIMIT) { truncated = true; return; }
-          const d = await api("/clips", cursor ? [...base, ["after", cursor]] : base);
+          let d;
+          try { d = await api("/clips", cursor ? [...base, ["after", cursor]] : base); }
+          catch (e) { if (all.length) { cut = true; return; } throw e; }
           for (const c of d.data || []) if (!seen.has(c.id)) { seen.add(c.id); all.push(c); }
           cursor = (d.pagination || {}).cursor || "";
           page++;
@@ -1044,7 +1047,7 @@ footer a { color: var(--muted); }
       const queue = wins.slice();
       if (!hit) {
         await Promise.all(Array.from({ length: Math.min(3, queue.length) }, async () => { while (queue.length) await scan(queue.shift()); }));
-        S.cache = { k: ck, at: Date.now(), deep, all, truncated };
+        if (!cut) S.cache = { k: ck, at: Date.now(), deep, all, truncated };
       }
       const cr = $("creator").value.trim().toLowerCase().replace(/^@/, "");
       const minV = parseInt($("minViews").value.replace(/\D/g, ""), 10) || 0;
@@ -1067,6 +1070,7 @@ footer a { color: var(--muted); }
       $("rtitle").textContent = n ? `Found ${n.toLocaleString(LOC)} ${plural(n, ["clip", "clips", "clips"])}` : "Nothing found";
       let st = `${user.display_name}, ${periodText(S.period)}. Clips scanned: ${all.length.toLocaleString(LOC)}.`;
       if (truncated) st += wide ? " The site scans up to 2,000 clips — deep search in the app finds them all." : " The site scans up to 500 clips — deep search in the app finds them all.";
+      if (cut) st += " The server asked to slow down — showing the clips scanned so far. You can search again in a minute.";
       if (S.period === "all") st += deep ? " For all time, Twitch returns only the most popular clips — deep search in the app finds the less popular ones." : " For all time, Twitch returns the most popular clips.";
       $("rstatus").textContent = st;
       $("lockbar").hidden = !n;
